@@ -1,0 +1,45 @@
+name: build-clover-kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download GCC 4.9 toolchain (lineageos prebuilt)
+        run: |
+          git clone --depth=1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm64-linux-androideabi-4.9 toolchain
+
+      - name: Build kernel
+        run: |
+          export PATH="$PWD/toolchain/bin:$PATH"
+          export CROSS_COMPILE=aarch64-linux-android-
+          mkdir -p out
+          make O=out ARCH=arm64 clover-perf_defconfig olddefconfig
+          make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- Image.gz dtbs 2>&1 | tail -40
+          echo "=== boot outputs ==="
+          ls -la out/arch/arm64/boot/
+          find out/arch/arm64/boot/dts -iname "*clover*" -exec ls -la {} \;
+
+      - name: Upload kernel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clover-kernel-out
+          path: |
+            out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/Image.gz-dtb
+          if-no-files-found: error
+
+      - name: Upload dtb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clover-dtb-out
+          path: |
+            out/arch/arm64/boot/dts/qcom/*.dtb
+          if-no-files-found: warn
