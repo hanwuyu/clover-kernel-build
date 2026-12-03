@@ -10,6 +10,8 @@ jobs:
       - name: Checkout kernel source
         uses: actions/checkout@v4
         with:
+          repository: ubports-clover/android_kernel_xiaomi_clover
+          ref: lineage-17.1
           fetch-depth: 1
 
       - name: Download GCC 4.9 toolchain
