@@ -23,8 +23,9 @@ jobs:
           export PATH="$PWD/toolchain/bin:$PATH"
           export CROSS_COMPILE=aarch64-linux-android-
           mkdir -p out
-          make O=out ARCH=arm64 clover-perf_defconfig olddefconfig
-          make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- Image.gz dtbs 2>&1 | tail -60
+          export HOSTCFLAGS="-fcommon"
+          make O=out ARCH=arm64 HOSTCFLAGS="$HOSTCFLAGS" clover-perf_defconfig olddefconfig
+          make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- HOSTCFLAGS="$HOSTCFLAGS" Image.gz dtbs 2>&1 | tail -60
           echo "=== boot outputs ==="
           ls -la out/arch/arm64/boot/
           find out/arch/arm64/boot/dts -iname "*clover*" -exec ls -la {} \;
